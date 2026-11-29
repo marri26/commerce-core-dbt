@@ -1,0 +1,15 @@
+[project]
+name = "1-commerce-core-dbt"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "dbt-bigquery~=1.12.0",
+    "dbt-core~=1.12.0",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "sqlfluff>=4.5.0",
+    "sqlfluff-templater-dbt>=4.5.0",
+]
