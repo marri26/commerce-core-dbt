@@ -1,0 +1,36 @@
+# --- Python / uv ---
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- dbt ---
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# --- sqlfluff ---
+.sqlfluff_cache/
+
+# --- Secrets: never committed (backstop — we use gcloud ADC, no key files) ---
+.env
+.env.*
+!.env.example
+*-key.json
+*_key.json
+*credentials*.json
+service-account*.json
+keys/
+
+# --- Editors / OS ---
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# --- Notebooks ---
+.ipynb_checkpoints/
