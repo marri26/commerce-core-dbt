@@ -3,7 +3,6 @@ version: "1.0.0"
 profile: commerce_core
 
 query-comment:
-  comment: "{{ query_comment(node) }}"
   job-label: true
 
 models:
