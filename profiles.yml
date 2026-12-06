@@ -1,0 +1,14 @@
+commerce_core:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('DBT_GCP_PROJECT', 'de-portfolio-marri') }}"
+      dataset: "commerce_core_dev_{{ env_var('DBT_USER', 'manoj') }}"
+      location: US
+      threads: 4
+      priority: interactive
+      job_execution_timeout_seconds: 300
+      job_retries: 1
+      maximum_bytes_billed: 2000000000  # 2 GB per query — hard fail above this
