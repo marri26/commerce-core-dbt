@@ -6,7 +6,7 @@ commerce_core:
       method: oauth
       project: "{{ env_var('DBT_GCP_PROJECT', 'de-portfolio-marri') }}"
       dataset: "commerce_core_dev_{{ env_var('DBT_USER', 'manoj') }}"
-      location: US
+      location: asia-south1
       threads: 4
       priority: interactive
       job_execution_timeout_seconds: 300
