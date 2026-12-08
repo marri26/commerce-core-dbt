@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: thelook
+    description: Raw copy of bigquery-public-data.thelook_ecommerce (6 tables), refreshed by scripts/refresh_raw.sh.
+    database: "{{ target.database }}"
+    schema: thelook_raw
+    tables:
+      - name: orders
+        description: One row per order.
+      - name: order_items
+        description: One row per item within an order.
+      - name: products
+        description: Product catalogue.
+      - name: users
+        description: Customers.
+      - name: inventory_items
+        description: One row per physical inventory unit; sold units link to order_items.
+      - name: distribution_centers
+        description: Warehouses that products ship from.
