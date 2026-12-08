@@ -1,0 +1,11 @@
+packages:
+  - name: dbt_utils
+    package: dbt-labs/dbt_utils
+    version: 1.4.2
+  - name: dbt_date
+    package: godatadriven/dbt_date
+    version: 0.21.0
+  - name: codegen
+    package: dbt-labs/codegen
+    version: 0.14.1
+sha1_hash: 95757614977fc7aabd8daeef0e8e9905b645dcfc
