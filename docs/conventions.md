@@ -14,7 +14,7 @@ YAML per folder: `_<source>__sources.yml`, `_<folder>__models.yml`.
 - Primary key: `<entity>_id` (`order_item_id`, never `id`). Foreign keys use the same name as the key they reference.
 - Timestamps: `<event>_at`, TIMESTAMP, UTC. Dates: `<event>_date`.
 - Booleans: `is_` / `has_` prefix.
-- Money: `<name>_amount`, cast to `NUMERIC`. Never FLOAT64.
+- Money: `<name>_amount`, cast to `NUMERIC`. Never FLOAT64. Prices and charged amounts are rounded to 2 dp (verified whole cents); derived amounts such as cost are cast without rounding.
 - Categorical values (status etc.): lowercase.
 - No abbreviations in column names, CTE names or table aliases (aliases ≥ 3 chars, enforced by sqlfluff AL06).
 
