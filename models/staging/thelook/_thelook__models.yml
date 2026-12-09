@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: stg_thelook__orders
+    description: One row per order. Renamed and typed; statuses and gender lowercased.
+    columns:
+      - name: order_id
+        description: Primary key.
+      - name: order_status
+        description: Order-level status, lowercase (processing, shipped, complete, cancelled, returned).
+      - name: item_count
+        description: Number of items on the order, as recorded by the source.
+
+  - name: stg_thelook__order_items
+    description: One row per order item. sale_price cast to NUMERIC and rounded to whole cents (verified no real sub-cent prices).
+    columns:
+      - name: order_item_id
+        description: Primary key.
+      - name: order_id
+        description: Foreign key to stg_thelook__orders.
+      - name: inventory_item_id
+        description: Foreign key to the physical unit sold (stg_thelook__inventory_items).
+      - name: order_item_status
+        description: Item-level status, lowercase. Can differ from the order's status.
+      - name: sale_price_amount
+        description: Price charged for this item, NUMERIC, whole cents.
+
+  - name: stg_thelook__products
+    description: Product catalogue.
+    columns:
+      - name: product_id
+        description: Primary key.
+      - name: retail_price_amount
+        description: List price, NUMERIC, whole cents.
+      - name: cost_amount
+        description: Product cost, NUMERIC, not rounded (84% of products have real sub-cent cost).
+
+  - name: stg_thelook__users
+    description: Customers. Direct identifiers (name, email, address, postal code, coordinates) deliberately excluded.
+    columns:
+      - name: user_id
+        description: Primary key.
+      - name: signed_up_at
+        description: When the user account was created, UTC.
+
+  - name: stg_thelook__inventory_items
+    description: One row per physical inventory unit. Denormalised product_* columns dropped (proven identical to products).
+    columns:
+      - name: inventory_item_id
+        description: Primary key.
+      - name: cost_amount
+        description: Unit cost, NUMERIC, not rounded.
+      - name: sold_at
+        description: Null for unsold units.
+
+  - name: stg_thelook__distribution_centers
+    description: Warehouses. GEOGRAPHY column dropped; rebuild with st_geogpoint(longitude, latitude) if needed.
+    columns:
+      - name: distribution_center_id
+        description: Primary key.
