@@ -26,3 +26,8 @@ What broke, why, and the fix. One entry per incident.
 - **Symptom:** pre-commit blocked the commit with ST06 even though `structure.column_order` was in `exclude_rules`.
 - **Cause:** the `exclude_rules` line sat under the wrong `[section]` in `.sqlfluff`; INI keys belong to the header above them and misplaced ones are silently ignored.
 - **Fix:** moved `exclude_rules` under `[sqlfluff]`. After editing `.sqlfluff`, run `sqlfluff lint` on one file before committing.
+
+## 2026-12-11 · B4.4 · commit blocked: trailing whitespace + RF02
+- **Symptom:** pre-commit failed: trailing-whitespace modified `_thelook__sources.yml`; sqlfluff RF02 on `analyses/fan_out_revenue_wrong.sql`; then "stashed changes conflicted with hook auto-fixes".
+- **Cause:** annotation comments (`# <-- new`) pasted into the YAML left trailing spaces; the analysis's final select referenced several tables (scalar subqueries) with unqualified columns. The `--all-files` fix was unstaged, so it collided with pre-commit's stash at commit time.
+- **Fix:** removed the annotations; qualified columns with `joined.`; re-ran hooks and re-staged fixed files before committing.

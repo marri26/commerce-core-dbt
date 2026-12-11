@@ -1,0 +1,19 @@
+version: 2
+
+seeds:
+  - name: fiscal_periods
+    description: >
+      Finance-owned fiscal calendar, one row per calendar month. Fiscal year runs April–March
+      and is named for the year it ends (April 2026 → FY2027).
+    config:
+      column_types:
+        month_start_date: date
+        fiscal_year: int64
+        fiscal_quarter: int64
+        fiscal_month_number: int64
+        fiscal_period_label: string
+    columns:
+      - name: month_start_date
+        description: First day of the calendar month. Join key from dim_date.
+      - name: fiscal_year
+        description: Fiscal year, named for the calendar year in which it ends.
