@@ -1,9 +1,18 @@
+{% set merge_window_days = 30 %}
+
 {{
     config(
         materialized='incremental',
         unique_key='order_item_id',
         incremental_strategy='merge',
-        on_schema_change='fail'
+        on_schema_change='fail',
+        partition_by={'field': 'ordered_date', 'data_type': 'date', 'granularity': 'month'},
+        cluster_by=['product_id', 'user_id'],
+        require_partition_filter=true,
+        incremental_predicates=[
+            "DBT_INTERNAL_DEST.ordered_date >= date_sub(current_date(), interval "
+            ~ merge_window_days ~ " day)"
+        ]
     )
 }}
 
@@ -72,10 +81,13 @@ final as (
     select * from joined
 
     {% if is_incremental() %}
-        where joined.last_event_at >= (
-            select timestamp_sub(least(max(existing_rows.last_event_at), current_timestamp()), interval 3 day)
-            from {{ this }} as existing_rows
-        )
+        where
+            joined.ordered_date >= date_sub(current_date(), interval {{ merge_window_days }} day)
+            and joined.last_event_at >= (
+                select timestamp_sub(least(max(existing_rows.last_event_at), current_timestamp()), interval 3 day)
+                from {{ this }} as existing_rows
+                where existing_rows.ordered_date >= date_sub(current_date(), interval {{ merge_window_days }} day)
+            )
     {% endif %}
 
 )

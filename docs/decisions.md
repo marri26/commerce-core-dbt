@@ -96,5 +96,38 @@ Records are append-only: a changed decision gets a new ADR that supersedes the o
 
 ---
 
-## ADR-008 · Incremental strategies: merge for facts, insert_overwrite for aggregates
-**Status:** Proposed · completed in B7.3
+## ## ADR-008 · Incremental strategies: merge for facts, insert_overwrite for aggregates
+**Status:** Accepted · 2026-12-15 · B7
+
+**Context.** Rebuilding `fct_order_items` (181k rows) and `agg_daily_revenue` in full on every run does not scale to a production-size fact. Order items change after creation (shipped → delivered → returned); a daily aggregate must be recomputed per day as a whole when any item of that day changes.
+
+**Decision.**
+- `fct_order_items`: `incremental_strategy='merge'` on `unique_key='order_item_id'`. Source rows selected by `last_event_at` within a 3-day lookback (anchored per ADR-007), `on_schema_change='fail'`.
+- `agg_daily_revenue`: `incremental_strategy='insert_overwrite'` on daily partitions of `ordered_date`, recomputing every day in the last 30 days in full. No unique key needed: the partition is the unit replaced.
+- Weekly `--full-refresh` of `agg_daily_revenue` catches changes older than 30 days (the aggregate is ~2.8k rows, so a full rebuild is cheap).
+
+**Consequences.** Merge re-applies unchanged rows in the window (idempotent). Measured before partitioning (ADR-009), an incremental merge run cost **49.9 MiB vs 24.1 MiB for a full rebuild**: the merge scanned the whole target. Merge without a partition strategy is an anti-pattern — fixed in ADR-009.
+
+**Alternatives.** `append` (duplicates re-processed rows). Merge for the aggregate (a day's totals can't be patched by changed rows; must be recomputed). `delete+insert` (equivalent here; insert_overwrite is BigQuery's native partition swap).
+
+---
+
+## ADR-009 · Partition, cluster and guard fct_order_items
+**Status:** Accepted · 2026-12-15 · B8
+
+**Context.** Measured: ~64 rows per day, ~1,886 per month, 96 months; max order-to-last-event lifecycle **10 days** (p99 8). Before: 27.0 MB, unpartitioned; each incremental run 49.9 MiB (source job 25.5 + MERGE 24.4), per `INFORMATION_SCHEMA.JOBS` (dbt's log reports only the MERGE).
+
+**Decision.**
+- `partition_by` `ordered_date`, **monthly** (daily partitions would hold ~64 rows).
+- `cluster_by` `product_id`, `user_id` — highest-cardinality filter and join columns.
+- `require_partition_filter=true` — unfiltered queries error instead of scanning all partitions.
+- `incremental_predicates`: MERGE target restricted to the last 30 days; the source filter uses the **same** window so no source row can miss its target match (which would insert a duplicate). 30 days = 10-day max lifecycle + buffer.
+
+**Consequences (measured).**
+- MERGE: **24.4 → 1.3 MiB (−95%)**. Per incremental run: **49.9 → 27.6 MiB (−45%)**.
+- Reading one column for the last 2 months: **4.34 MB → 0.39 MB (−91%)**; unfiltered query → error.
+- Everything reading the fact needs an `ordered_date` filter: tests use `where: ordered_date >= '1900-01-01'`; `agg_daily_revenue`'s full-refresh path states the same.
+- Remaining cost is the unpartitioned raw read (~26 MiB per run). Next lever, out of scope here: a partitioned raw layer or incremental staging (DE track).
+- At 27 MB, absolute savings are small (BigQuery bills ≥10 MB per table referenced); the configuration is chosen for the pattern at production scale.
+
+**Alternatives.** Daily partitions (tiny partitions, partition-count pressure). No `incremental_predicates` (MERGE scans the whole target). Predicates without a matching source window (silent duplicate risk).

@@ -18,6 +18,8 @@ order_items as (
 
     {% if is_incremental() %}
         where ordered_date >= date_sub(current_date(), interval 30 day)
+    {% else %}
+        where ordered_date >= '1900-01-01'
     {% endif %}
 
 ),

@@ -15,8 +15,12 @@ models:
       - name: order_item_id
         description: Primary key and grain of this fact.
         data_tests:
-          - unique
-          - not_null
+          - unique:
+              config:
+                where: "ordered_date >= '1900-01-01'"
+          - not_null:
+              config:
+                where: "ordered_date >= '1900-01-01'"
 
   - name: fct_order_payments
     description: >
