@@ -36,3 +36,8 @@ What broke, why, and the fix. One entry per incident.
 - **Symptom:** commit aborted: trailing-whitespace modified `_marts__models.yml`; stash conflicted with the auto-fix.
 - **Cause:** pasted YAML carried trailing spaces; the `--all-files` fix was left unstaged before committing (third occurrence of this class).
 - **Fix:** re-staged the fixed file. Prevention: `.vscode/settings.json` trims trailing whitespace and fixes final newlines on save.
+
+## 2026-12-14 · B7.1 · incremental window anchored on future-dated events
+- **Symptom:** max(last_event_at) in fct_order_items was 2026-12-16, two days ahead of now.
+- **Cause:** thelook writes future shipped_at/delivered_at; the lookback window was anchored on max(last_event_at), so it could start in the future and skip real updates.
+- **Fix:** anchor on least(max(last_event_at), current_timestamp()). Note for C4: ordered_at must not be future-dated; delivered_at legitimately can be.

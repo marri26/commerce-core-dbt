@@ -72,3 +72,15 @@ models:
         data_tests:
           - unique
           - not_null
+
+  - name: agg_daily_revenue
+    description: >
+      One row per order date (UTC). Three revenue definitions side by side: gross (all items),
+      booked (excludes cancelled), net (excludes cancelled and returned). Incremental insert_overwrite,
+      recomputing the last 30 days each run; weekly full refresh catches later changes.
+    columns:
+      - name: ordered_date
+        description: Order date in UTC. Primary key and partition column.
+        data_tests:
+          - unique
+          - not_null

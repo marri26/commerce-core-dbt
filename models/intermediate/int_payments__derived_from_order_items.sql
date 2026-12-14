@@ -6,31 +6,51 @@ order_items as (
 
 ),
 
-charges as (
+orders as (
+
+    select * from {{ ref('stg_thelook__orders') }}
+
+),
+
+basket_totals as (
 
     select
         order_id,
-        cast(null as int64) as order_item_id,
-        'charge' as payment_type,
-        min(ordered_at) as paid_at,
-        sum(sale_price_amount) as payment_amount
+        sum(sale_price_amount) as basket_amount
 
     from order_items
     group by order_id
 
 ),
 
+charges as (
+
+    select
+        basket_totals.order_id,
+        cast(null as int64) as order_item_id,
+        'charge' as payment_type,
+        orders.ordered_at as paid_at,
+        basket_totals.basket_amount as payment_amount
+
+    from basket_totals
+    inner join orders
+        on basket_totals.order_id = orders.order_id
+
+),
+
 refunds as (
 
     select
-        order_id,
-        order_item_id,
+        order_items.order_id,
+        order_items.order_item_id,
         'refund' as payment_type,
-        coalesce(returned_at, ordered_at) as paid_at,
-        -sale_price_amount as payment_amount
+        coalesce(order_items.returned_at, orders.ordered_at) as paid_at,
+        -order_items.sale_price_amount as payment_amount
 
     from order_items
-    where order_item_status in ('cancelled', 'returned')
+    inner join orders
+        on order_items.order_id = orders.order_id
+    where order_items.order_item_status in ('cancelled', 'returned')
 
 ),
 

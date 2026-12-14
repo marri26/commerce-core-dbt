@@ -16,7 +16,7 @@ renamed as (
         inventory_item_id,
         lower(status) as order_item_status,
         round(cast(sale_price as numeric), 2) as sale_price_amount,
-        created_at as ordered_at,
+        created_at as item_created_at,
         shipped_at,
         delivered_at,
         returned_at
