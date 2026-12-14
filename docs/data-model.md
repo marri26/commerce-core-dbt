@@ -21,7 +21,7 @@ Every model declares its grain: "one row per ___". Facts get a uniqueness test o
 | `snap_customers` | snapshot | customer version (as captured) | `user_id` + `dbt_valid_from` |
 | `dim_product` | mart | product version (SCD2, first version back-dated) | `product_version_key` |
 | `dim_customer` | mart | customer version (SCD2 location, Type 1 rest) | `customer_version_key` |
-
+| `dim_geography` | mart | country + state + city | `geography_key` |
 ## Derived payments (assumption)
 
 thelook has no payments table. `int_payments__derived_from_order_items` derives one deterministically:

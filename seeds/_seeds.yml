@@ -28,3 +28,12 @@ seeds:
         price_change_pct: int64
         change_status: string
         change_reason: string
+
+  - name: country_regions
+    description: >
+      Country-to-region mapping (replaces the hardcoded CASE in the legacy view). One row per country.
+      A country missing from this file yields a null region in dim_geography, caught by tests.
+    config:
+      column_types:
+        country: string
+        region: string

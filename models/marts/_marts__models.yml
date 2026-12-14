@@ -88,3 +88,14 @@ models:
         data_tests:
           - unique
           - not_null
+
+  - name: dim_geography
+    description: >
+      One row per country, state and city where customers live. Region from the country_regions seed;
+      null region means an unmapped country.
+    columns:
+      - name: geography_key
+        description: Surrogate key, hash of country, state and city.
+        data_tests:
+          - unique
+          - not_null
