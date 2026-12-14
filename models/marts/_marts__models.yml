@@ -35,3 +35,40 @@ models:
         data_tests:
           - unique
           - not_null
+
+  - name: dim_product
+    description: >
+      Product dimension, SCD2 from snap_products. One row per product version. The first version of
+      each product is back-dated to 1900-01-01 so sales before snapshotting began still find a version.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - product_id
+              - valid_from
+    columns:
+      - name: product_version_key
+        description: Surrogate key, hash of product_id and the version's snapshot start time.
+        data_tests:
+          - unique
+          - not_null
+      - name: is_current
+        description: True for the latest version of each product (valid_to = 9999-12-31).
+
+  - name: dim_customer
+    description: >
+      Customer dimension, one row per customer version. Location (city, state, country) is SCD2 from
+      snap_customers; age, gender, traffic source and sign-up date are Type 1 (always current, from staging).
+      First version back-dated to 1900-01-01.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - user_id
+              - valid_from
+    columns:
+      - name: customer_version_key
+        description: Surrogate key, hash of user_id and the version's snapshot start time.
+        data_tests:
+          - unique
+          - not_null

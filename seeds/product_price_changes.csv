@@ -1,0 +1,6 @@
+product_id,price_change_pct,change_status,change_reason
+1,10,published,Supplier cost increase
+2,-15,published,Clearance
+3,5,published,Seasonal repricing
+4,-20,published,Clearance
+5,12,draft,Supplier cost increase

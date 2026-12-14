@@ -1,0 +1,17 @@
+version: 2
+
+snapshots:
+  - name: snap_customers
+    relation: ref('stg_thelook__users')
+    description: >
+      SCD2 history of customer location, captured with the check strategy. Snapshots staging (not raw)
+      so personal identifiers never enter permanent history. One row per customer version.
+    config:
+      unique_key: user_id
+      strategy: check
+      check_cols:
+        - city
+        - state
+        - country
+      hard_deletes: invalidate
+      dbt_valid_to_current: "timestamp('9999-12-31')"

@@ -1,0 +1,20 @@
+version: 2
+
+snapshots:
+  - name: snap_products
+    relation: ref('int_products__with_price_changes')
+    description: >
+      SCD2 history of product attributes, captured with the check strategy (thelook has no updated_at).
+      One row per product version.
+    config:
+      unique_key: product_id
+      strategy: check
+      check_cols:
+        - product_name
+        - product_brand
+        - product_category
+        - product_department
+        - retail_price_amount
+        - cost_amount
+      hard_deletes: invalidate
+      dbt_valid_to_current: "timestamp('9999-12-31')"

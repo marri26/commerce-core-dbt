@@ -17,3 +17,14 @@ seeds:
         description: First day of the calendar month. Join key from dim_date.
       - name: fiscal_year
         description: Fiscal year, named for the calendar year in which it ends.
+
+  - name: product_price_changes
+    description: >
+      Merchandising price-change feed (simulated). Only rows with change_status = 'published' apply.
+      Exists to give the product SCD2 snapshot real changes to track; retail price only, so fact revenue is unaffected.
+    config:
+      column_types:
+        product_id: int64
+        price_change_pct: int64
+        change_status: string
+        change_reason: string

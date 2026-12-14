@@ -17,6 +17,10 @@ Every model declares its grain: "one row per ___". Facts get a uniqueness test o
 | `dim_date` | mart | calendar day | `date_day` |
 | `fct_order_items` | mart | order item | `order_item_id` (unique + not_null) |
 | `fct_order_payments` | mart | payment | `payment_id`; combination `order_id + payment_type + order_item_id` |
+| `snap_products` | snapshot | product version (as captured) | `product_id` + `dbt_valid_from` |
+| `snap_customers` | snapshot | customer version (as captured) | `user_id` + `dbt_valid_from` |
+| `dim_product` | mart | product version (SCD2, first version back-dated) | `product_version_key` |
+| `dim_customer` | mart | customer version (SCD2 location, Type 1 rest) | `customer_version_key` |
 
 ## Derived payments (assumption)
 
