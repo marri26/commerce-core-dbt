@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per calendar day, 2019-01-01 to 2027-12-31, with calendar and April–March fiscal attributes.
+    columns:
+      - name: date_day
+        description: Calendar date. Primary key; facts join on their *_date columns.
+
+  - name: fct_order_items
+    description: >
+      One row per order item. Additive measures only (sale price, unit cost, gross margin amount);
+      ratios such as margin % are computed at query time from these components.
+    columns:
+      - name: order_item_id
+        description: Primary key and grain of this fact.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_order_payments
+    description: >
+      One row per payment: one charge per order, one refund per cancelled or returned item.
+      Derived from order items (thelook has no payments table); see docs/data-model.md.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - order_id
+              - payment_type
+              - order_item_id
+    columns:
+      - name: payment_id
+        description: Surrogate key, hash of order_id, payment_type and order_item_id.
+        data_tests:
+          - unique
+          - not_null

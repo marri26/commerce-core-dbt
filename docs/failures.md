@@ -31,3 +31,8 @@ What broke, why, and the fix. One entry per incident.
 - **Symptom:** pre-commit failed: trailing-whitespace modified `_thelook__sources.yml`; sqlfluff RF02 on `analyses/fan_out_revenue_wrong.sql`; then "stashed changes conflicted with hook auto-fixes".
 - **Cause:** annotation comments (`# <-- new`) pasted into the YAML left trailing spaces; the analysis's final select referenced several tables (scalar subqueries) with unqualified columns. The `--all-files` fix was unstaged, so it collided with pre-commit's stash at commit time.
 - **Fix:** removed the annotations; qualified columns with `joined.`; re-ran hooks and re-staged fixed files before committing.
+
+## 2026-12-14 · B5 · trailing whitespace from pasted YAML (recurring)
+- **Symptom:** commit aborted: trailing-whitespace modified `_marts__models.yml`; stash conflicted with the auto-fix.
+- **Cause:** pasted YAML carried trailing spaces; the `--all-files` fix was left unstaged before committing (third occurrence of this class).
+- **Fix:** re-staged the fixed file. Prevention: `.vscode/settings.json` trims trailing whitespace and fixes final newlines on save.

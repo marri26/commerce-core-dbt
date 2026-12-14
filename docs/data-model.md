@@ -15,6 +15,8 @@ Every model declares its grain: "one row per ___". Facts get a uniqueness test o
 | `int_payments__derived_from_order_items` | intermediate | payment (charge or refund) | `payment_id` |
 | `int_orders__revenue_and_payments` | intermediate | order | `order_id` |
 | `dim_date` | mart | calendar day | `date_day` |
+| `fct_order_items` | mart | order item | `order_item_id` (unique + not_null) |
+| `fct_order_payments` | mart | payment | `payment_id`; combination `order_id + payment_type + order_item_id` |
 
 ## Derived payments (assumption)
 
